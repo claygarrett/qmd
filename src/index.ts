@@ -35,6 +35,7 @@ import {
   getStoreContexts,
   upsertStoreCollection,
   deleteStoreCollection,
+  removeCollection as storeRemoveCollection,
   renameStoreCollection,
   updateStoreContext,
   removeStoreContext,
@@ -421,11 +422,13 @@ export async function createStore(options: StoreOptions): Promise<QMDStore> {
       }
     },
     removeCollection: async (name) => {
-      const result = deleteStoreCollection(db, name);
+      // Check if collection exists before removing
+      const exists = getStoreCollection(db, name) !== null;
+      storeRemoveCollection(db, name);
       if (hasYamlConfig || options.config) {
         collectionsRemoveCollection(name);
       }
-      return result;
+      return exists;
     },
     renameCollection: async (oldName, newName) => {
       const result = renameStoreCollection(db, oldName, newName);

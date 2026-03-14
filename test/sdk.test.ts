@@ -180,13 +180,21 @@ describe("collection management", () => {
     expect(collections.find(c => c.name === "notes")).toBeDefined();
   });
 
-  test("removeCollection removes existing collection", async () => {
+  test("removeCollection removes existing collection and its documents", async () => {
     await store.addCollection("docs", { path: docsDir, pattern: "**/*.md" });
+    await store.update({ collections: ["docs"] });
+
+    const statusBefore = await store.getStatus();
+    expect(statusBefore.totalDocuments).toBeGreaterThan(0);
+
     const removed = await store.removeCollection("docs");
 
     expect(removed).toBe(true);
     const collections = await store.listCollections();
     expect(collections.map(c => c.name)).not.toContain("docs");
+
+    const statusAfter = await store.getStatus();
+    expect(statusAfter.totalDocuments).toBe(0);
   });
 
   test("removeCollection returns false for non-existent collection", async () => {
